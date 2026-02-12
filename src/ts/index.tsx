@@ -1,14 +1,14 @@
 import {
-afterPatch,
-beforePatch,
-callOriginal,
-definePlugin,
-findModuleChild,
-Patch,
-replacePatch,
-Router,
-ServerAPI,
-staticClasses
+	afterPatch,
+	beforePatch,
+	callOriginal,
+	definePlugin,
+	findModuleChild,
+	Patch,
+	replacePatch,
+	Router,
+	ServerAPI,
+	staticClasses
 } from "decky-frontend-lib";
 import { FaClipboardCheck } from "react-icons/fa";
 import { SettingsComponent } from "./components/settingsComponent";
@@ -16,10 +16,10 @@ import { EmuchievementsComponent } from "./components/emuchievementsComponent";
 import { EmuchievementsState, EmuchievementsStateContextProvider } from "./hooks/achievementsContext";
 import Logger from "./logger";
 import {
-AppDetailsStore, AppStore,
-CollectionStore,
-SteamAppAchievement,
-SteamAppOverview
+	AppDetailsStore, AppStore,
+	CollectionStore,
+	SteamAppAchievement,
+	SteamAppOverview
 } from "./SteamTypes";
 import { checkOnlineStatus, waitForOnline } from "./steam-utils";
 import { EventBus, MountManager } from "./System";
@@ -65,7 +65,15 @@ const AppDetailsSections = findModuleChild((m) => {
 	for (const prop in m) {
 		if (
 			m[prop]?.toString &&
-			m[prop].toString().includes("m_setSectionsMemo")
+			// m[prop].toString().includes("m_setSectionsMemo")
+			(() => {
+				try {
+					return String(m[prop]?.toString?.()).includes("m_setSectionsMemo");
+				} catch {
+					return false;
+				}
+			})()
+
 		) return m[prop];
 	}
 	return;
@@ -91,7 +99,8 @@ export default definePlugin(function (serverAPI: ServerAPI) {
 	const eventBus = new EventBus();
 	const mountManager = new MountManager(eventBus, logger, serverAPI);
 
-	logger.debug(Achievements);
+	// logger.debug(Achievements);
+	logger.debug("Achievements module found:", !!Achievements);
 
 	mountManager.addPageMount("/emuchievements/settings", () =>
 		<EmuchievementsStateContextProvider emuchievementsState={state}>
